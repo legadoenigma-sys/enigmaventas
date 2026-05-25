@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0600">
+<title>ENIGMA · Ventas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Great+Vibes&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ───────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#C9892A;--gold2:#E8A84C;--gold3:#F5C060;
+  --ink:#0a0600;--ink2:#161008;--ink3:#221A0A;
+  --paper:#FBF5E8;--paper2:#F3EAD5;
+  --cream:#EFE3C2;--cream2:#D4B87A;
+  --red:#C0392B;--green:#1E7A34;
+  --ff-title:'Playfair Display',serif;
+  --ff-script:'Great Vibes',cursive;
+  --ff-body:'DM Sans',sans-serif;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;overflow:hidden}
+body{
+  font-family:var(--ff-body);
+  background:var(--ink);
+  color:var(--paper);
+  height:100%;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+
+/* ── APP SHELL ──────────────────────────────── */
+#app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+
+/* ── HEADER ─────────────────────────────────── */
+header{
+  background:var(--ink);
+  border-bottom:1px solid rgba(201,137,42,.2);
+  padding:calc(12px + var(--safe-top)) 20px 14px;
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:100;
+}
+.hdr-logo{display:flex;flex-direction:column;line-height:1}
+.hdr-logo span:first-child{
+  font-family:var(--ff-title);font-size:1.35rem;font-weight:900;
+  color:var(--gold);letter-spacing:.1em;
+}
+.hdr-logo span:last-child{
+  font-family:var(--ff-script);font-size:.95rem;color:var(--gold2);
+}
+.hdr-right{display:flex;align-items:center;gap:10px}
+#badge-count{
+  background:var(--gold);color:var(--ink);
+  font-size:.7rem;font-weight:700;
+  border-radius:20px;padding:3px 10px;
+  display:none;letter-spacing:.05em;
+}
+#badge-count.show{display:block}
+
+/* ── TABS ────────────────────────────────────── */
+.tabs{
+  display:flex;background:var(--ink2);
+  border-bottom:1px solid rgba(201,137,42,.15);
+  flex-shrink:0;
+}
+.tab{
+  flex:1;padding:13px 8px;
+  font-family:var(--ff-body);font-size:.72rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:rgba(251,245,232,.4);
+  border:none;background:none;
+  position:relative;transition:color .25s;
+  -webkit-appearance:none;
+}
+.tab.active{color:var(--gold)}
+.tab::after{
+  content:'';position:absolute;bottom:0;left:10%;width:80%;height:2px;
+  background:var(--gold);transform:scaleX(0);transition:transform .25s;border-radius:2px;
+}
+.tab.active::after{transform:scaleX(1)}
+
+/* ── MAIN SCROLL ─────────────────────────────── */
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.panel{display:none;padding:16px 16px calc(16px + var(--safe-bot))}
+.panel.active{display:block}
+
+/* ── SECTION LABEL ───────────────────────────── */
+.sec-lbl{
+  font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;display:block;
+}
+
+/* ── PRODUCT GRID ────────────────────────────── */
+.prod-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  margin-bottom:20px;
+}
+.prod-card{
+  background:var(--ink3);
+  border:1px solid rgba(201,137,42,.12);
+  border-radius:12px;
+  padding:14px 12px;
+  cursor:pointer;
+  transition:all .2s;
+  position:relative;overflow:hidden;
+  -webkit-appearance:none;
+  display:flex;flex-direction:column;gap:6px;
+  user-select:none;
+}
+.prod-card:active{transform:scale(.97);background:#2a1e08}
+.prod-card.selected{
+  border-color:var(--gold);
+  background:rgba(201,137,42,.08);
+}
+.prod-card.selected::before{
+  content:'✓';
+  position:absolute;top:8px;right:10px;
+  color:var(--gold);font-size:.8rem;font-weight:700;
+}
+.prod-emoji{font-size:1.6rem;line-height:1}
+.prod-name{
+  font-family:var(--ff-title);font-size:.88rem;font-weight:700;
+  color:var(--paper);letter-spacing:.06em;
+}
+.prod-sub{
+  font-family:var(--ff-script);font-size:.82rem;color:var(--gold2);
+}
+.prod-price{
+  font-size:.75rem;font-weight:600;color:rgba(251,245,232,.5);
+  margin-top:2px;
+}
+
+/* ── PRESENTATION SELECT ─────────────────────── */
+.pres-row{display:flex;gap:8px;margin-bottom:20px}
+.pres-btn{
+  flex:1;padding:12px 8px;
+  background:var(--ink3);
+  border:1px solid rgba(201,137,42,.14);
+  border-radius:10px;
+  color:var(--cream);font-family:var(--ff-body);
+  font-size:.82rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  -webkit-appearance:none;
+  user-select:none;
+}
+.pres-btn:active{transform:scale(.97)}
+.pres-btn.active{
+  border-color:var(--gold);background:rgba(201,137,42,.1);color:var(--gold);
+}
+.pres-btn .pres-ml{font-size:1rem;font-weight:700}
+.pres-btn .pres-price{font-size:.7rem;color:var(--cream2)}
+.pres-btn.active .pres-price{color:var(--gold3)}
+
+/* ── QTY ─────────────────────────────────────── */
+.qty-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--ink3);border-radius:12px;
+  padding:12px 16px;margin-bottom:20px;
+  border:1px solid rgba(201,137,42,.1);
+}
+.qty-label{font-size:.85rem;color:var(--cream);font-weight:500}
+.qty-ctrl{display:flex;align-items:center;gap:14px}
+.qty-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(201,137,42,.15);border:1px solid var(--gold);
+  color:var(--gold);font-size:1.1rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;-webkit-appearance:none;user-select:none;
+}
+.qty-btn:active{background:var(--gold);color:var(--ink)}
+.qty-num{
+  font-family:var(--ff-title);font-size:1.4rem;font-weight:900;
+  color:var(--gold);min-width:28px;text-align:center;
+}
+
+/* ── PAYMENT ROW ─────────────────────────────── */
+.pay-row{display:flex;gap:8px;margin-bottom:20px}
+.pay-btn{
+  flex:1;padding:11px 6px;
+  background:var(--ink3);
+  border:1px solid rgba(201,137,42,.14);
+  border-radius:10px;
+  color:var(--cream);font-family:var(--ff-body);
+  font-size:.75rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  -webkit-appearance:none;user-select:none;
+}
+.pay-btn.active{border-color:var(--gold);background:rgba(201,137,42,.1);color:var(--gold)}
+.pay-btn:active{transform:scale(.97)}
+.pay-icon{font-size:1.1rem}
+
+/* ── DISCOUNT TOGGLE ─────────────────────────── */
+.disc-box{
+  background:var(--ink3);border-radius:12px;
+  padding:14px 16px;margin-bottom:20px;
+  border:1px solid rgba(201,137,42,.1);
+}
+.disc-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:0;
+}
+.disc-label{font-size:.85rem;color:var(--cream);font-weight:500}
+.toggle{
+  width:44px;height:24px;border-radius:12px;
+  background:rgba(255,255,255,.12);
+  position:relative;cursor:pointer;transition:background .2s;
+  border:none;-webkit-appearance:none;flex-shrink:0;
+}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;transition:transform .2s;
+}
+.toggle.on{background:var(--gold)}
+.toggle.on::after{transform:translateX(20px)}
+.disc-fields{margin-top:14px;display:none}
+.disc-fields.show{display:flex;gap:10px}
+.disc-input-wrap{flex:1;position:relative}
+.disc-input{
+  width:100%;padding:10px 14px 10px 36px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(201,137,42,.2);
+  border-radius:8px;color:var(--paper);
+  font-family:var(--ff-body);font-size:.9rem;font-weight:600;
+  -webkit-appearance:none;appearance:none;
+  outline:none;
+}
+.disc-input:focus{border-color:var(--gold)}
+.disc-input-pre{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--gold);font-size:.85rem;font-weight:700;pointer-events:none;
+}
+.disc-preview{
+  display:flex;flex-direction:column;align-items:flex-end;
+  justify-content:center;gap:2px;min-width:90px;
+}
+.disc-save{font-size:.72rem;color:var(--red)}
+.disc-final{font-size:.9rem;font-weight:700;color:var(--green)}
+
+/* ── ADD BTN ─────────────────────────────────── */
+#btn-add{
+  width:100%;padding:17px;
+  background:var(--gold);color:var(--ink);
+  border:none;border-radius:14px;
+  font-family:var(--ff-title);font-size:1rem;font-weight:900;
+  letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;
+  margin-bottom:20px;-webkit-appearance:none;
+  position:relative;overflow:hidden;
+}
+#btn-add:active{transform:scale(.98);background:var(--gold2)}
+#btn-add::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transform:translateX(-100%);
+}
+#btn-add:active::after{animation:shine .4s ease}
+@keyframes shine{to{transform:translateX(100%)}}
+
+/* ── TOAST ───────────────────────────────────── */
+#toast{
+  position:fixed;top:calc(80px + var(--safe-top));left:50%;
+  transform:translateX(-50%) translateY(-20px);
+  background:var(--green);color:#fff;
+  padding:10px 22px;border-radius:24px;
+  font-size:.82rem;font-weight:600;
+  opacity:0;transition:all .35s;pointer-events:none;
+  z-index:9999;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── VENTA ITEMS (tab Orden) ─────────────────── */
+.cart-empty{
+  text-align:center;padding:60px 20px;
+  color:rgba(251,245,232,.25);
+}
+.cart-empty-icon{font-size:3rem;margin-bottom:12px}
+.cart-empty p{font-size:.9rem;line-height:1.6}
+
+.sale-item{
+  background:var(--ink3);border-radius:12px;
+  border:1px solid rgba(201,137,42,.1);
+  padding:14px 16px;margin-bottom:10px;
+  display:flex;align-items:flex-start;gap:12px;
+  animation:slideIn .3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.sale-item-left{flex:1}
+.sale-item-top{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.sale-item-name{
+  font-family:var(--ff-title);font-size:.92rem;font-weight:700;color:var(--paper);
+}
+.sale-item-ml{
+  font-size:.7rem;color:rgba(201,137,42,.7);
+  border:1px solid rgba(201,137,42,.3);border-radius:4px;padding:1px 6px;
+}
+.sale-item-detail{font-size:.75rem;color:rgba(251,245,232,.45)}
+.sale-item-price{
+  font-family:var(--ff-title);font-size:1rem;font-weight:900;color:var(--gold);
+  flex-shrink:0;
+}
+.sale-del{
+  background:none;border:none;color:rgba(251,245,232,.25);
+  font-size:1rem;cursor:pointer;padding:2px 4px;
+  transition:color .2s;flex-shrink:0;
+  -webkit-appearance:none;
+}
+.sale-del:active{color:var(--red)}
+
+/* ── TOTAL BOX ───────────────────────────────── */
+.total-box{
+  background:var(--ink3);border-radius:14px;
+  border:1px solid rgba(201,137,42,.25);
+  padding:18px;margin-bottom:16px;
+}
+.total-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid rgba(201,137,42,.08);
+}
+.total-row:last-child{border-bottom:none}
+.total-row-lbl{font-size:.82rem;color:rgba(251,245,232,.55)}
+.total-row-val{font-size:.85rem;font-weight:600;color:var(--paper)}
+.total-row.grand .total-row-lbl{
+  font-family:var(--ff-title);font-size:.95rem;font-weight:700;color:var(--gold);
+}
+.total-row.grand .total-row-val{
+  font-family:var(--ff-title);font-size:1.3rem;font-weight:900;color:var(--gold);
+}
+
+/* ── CLEAR BTN ───────────────────────────────── */
+#btn-clear{
+  width:100%;padding:14px;
+  background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);
+  color:var(--red);border-radius:12px;
+  font-family:var(--ff-body);font-size:.8rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;margin-bottom:10px;
+  -webkit-appearance:none;transition:all .2s;
+}
+#btn-clear:active{background:rgba(192,57,43,.2)}
+
+/* ── HISTORIAL ───────────────────────────────── */
+.hist-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.hist-title{
+  font-family:var(--ff-title);font-size:1.1rem;font-weight:700;color:var(--gold);
+}
+.hist-count{
+  font-size:.72rem;color:rgba(251,245,232,.4);
+  background:var(--ink3);padding:4px 10px;border-radius:20px;
+}
+
+.hist-group{margin-bottom:20px}
+.hist-group-date{
+  font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:8px;display:block;
+}
+.hist-entry{
+  background:var(--ink3);border-radius:10px;
+  border:1px solid rgba(201,137,42,.08);
+  padding:12px 14px;margin-bottom:8px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+}
+.hist-entry-info{flex:1}
+.hist-entry-name{
+  font-family:var(--ff-title);font-size:.88rem;font-weight:700;color:var(--paper);
+  margin-bottom:3px;
+}
+.hist-entry-meta{font-size:.72rem;color:rgba(251,245,232,.4)}
+.hist-entry-total{
+  font-family:var(--ff-title);font-size:.95rem;font-weight:900;color:var(--gold);
+}
+
+/* ── EXPORT PANEL ────────────────────────────── */
+.export-card{
+  background:var(--ink3);border-radius:14px;
+  border:1px solid rgba(201,137,42,.15);
+  padding:20px;margin-bottom:14px;
+}
+.export-card-title{
+  font-family:var(--ff-title);font-size:.95rem;font-weight:700;color:var(--gold);
+  margin-bottom:6px;
+}
+.export-card-desc{font-size:.8rem;color:rgba(251,245,232,.45);line-height:1.6;margin-bottom:16px}
+.btn-export{
+  width:100%;padding:14px;border-radius:10px;
+  font-family:var(--ff-body);font-size:.82rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;-webkit-appearance:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;border:none;
+}
+.btn-export.csv{background:var(--green);color:#fff}
+.btn-export.csv:active{opacity:.85}
+.btn-export.txt{background:rgba(201,137,42,.15);color:var(--gold);border:1px solid var(--gold)}
+.btn-export.txt:active{background:rgba(201,137,42,.25)}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-box{
+  background:var(--ink3);border-radius:12px;padding:16px 14px;
+  border:1px solid rgba(201,137,42,.1);text-align:center;
+}
+.stat-box-num{
+  font-family:var(--ff-title);font-size:1.6rem;font-weight:900;color:var(--gold);
+  display:block;
+}
+.stat-box-lbl{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(251,245,232,.4);margin-top:4px}
+
+/* ── SEPARADOR ───────────────────────────────── */
+.gold-sep{
+  display:flex;align-items:center;gap:10px;margin:18px 0;
+}
+.gold-sep-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.gold-sep-line:last-child{background:linear-gradient(270deg,transparent,var(--gold))}
+.gold-sep-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+/* ── SCROLLBAR ───────────────────────────────── */
+::-webkit-scrollbar{width:0;height:0}
+
+/* ── NOTA PRESENTACIÓN ───────────────────────── */
+.need-select{
+  text-align:center;padding:14px;
+  font-size:.78rem;color:rgba(201,137,42,.6);
+  font-style:italic;
+}
+
+/* ── CAFÉ SECTION ────────────────────────────── */
+.cafe-note{
+  background:rgba(201,137,42,.07);
+  border:1px solid rgba(201,137,42,.2);
+  border-radius:10px;padding:10px 14px;
+  font-size:.75rem;color:var(--cream2);
+  margin-bottom:16px;line-height:1.6;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-logo">
+    <span>ENIGMA</span>
+    <span>El legado del abuelo</span>
+  </div>
+  <div class="hdr-right">
+    <span id="badge-count">0 items</span>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-panel="vender">Vender</button>
+  <button class="tab" data-panel="orden">Orden</button>
+  <button class="tab" data-panel="historial">Historial</button>
+  <button class="tab" data-panel="exportar">Exportar</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✓ Agregado</div>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- ══ TAB: VENDER ══════════════════════════ -->
+  <div class="panel active" id="panel-vender">
+
+    <!-- Sabores -->
+    <span class="sec-lbl">Escoge el sabor</span>
+    <div class="prod-grid" id="prod-grid">
+      <!-- generado por JS -->
+    </div>
+
+    <!-- Café -->
+    <div class="gold-sep"><div class="gold-sep-line"></div><div class="gold-sep-diamond"></div><div class="gold-sep-line"></div></div>
+    <span class="sec-lbl">Café Artesanal ENIGMA</span>
+    <div class="prod-grid" id="cafe-grid"></div>
+
+    <!-- Presentación -->
+    <div class="gold-sep"><div class="gold-sep-line"></div><div class="gold-sep-diamond"></div><div class="gold-sep-line"></div></div>
+    <span class="sec-lbl">Presentación</span>
+    <div id="pres-wrap">
+      <div id="pres-row" class="pres-row"></div>
+    </div>
+
+    <!-- Cantidad -->
+    <div class="qty-row">
+      <span class="qty-label">Cantidad</span>
+      <div class="qty-ctrl">
+        <button class="qty-btn" id="qty-minus">−</button>
+        <span class="qty-num" id="qty-num">1</span>
+        <button class="qty-btn" id="qty-plus">+</button>
+      </div>
+    </div>
+
+    <!-- Método de pago -->
+    <span class="sec-lbl">Método de pago</span>
+    <div class="pay-row" id="pay-row">
+      <button class="pay-btn active" data-pay="Nequi"><span class="pay-icon">🟣</span>Nequi</button>
+      <button class="pay-btn" data-pay="Daviplata"><span class="pay-icon">🔴</span>Daviplata</button>
+      <button class="pay-btn" data-pay="Efectivo"><span class="pay-icon">💵</span>Efectivo</button>
+    </div>
+
+    <!-- Descuento -->
+    <div class="disc-box">
+      <div class="disc-header">
+        <span class="disc-label">¿Hubo descuento?</span>
+        <button class="toggle" id="disc-toggle"></button>
+      </div>
+      <div class="disc-fields" id="disc-fields">
+        <div class="disc-input-wrap">
+          <span class="disc-input-pre">%</span>
+          <input class="disc-input" id="disc-pct" type="number" min="0" max="100"
+                 placeholder="0" inputmode="numeric">
+        </div>
+        <div class="disc-preview">
+          <span class="disc-save" id="disc-save-lbl">−$0</span>
+          <span class="disc-final" id="disc-final-lbl">$0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón agregar -->
+    <button id="btn-add">+ Agregar a la Orden</button>
+
+  </div>
+
+  <!-- ══ TAB: ORDEN ════════════════════════════ -->
+  <div class="panel" id="panel-orden">
+    <div id="cart-list"></div>
+    <div id="cart-totals"></div>
+    <button id="btn-clear">🗑 Limpiar orden</button>
+  </div>
+
+  <!-- ══ TAB: HISTORIAL ════════════════════════ -->
+  <div class="panel" id="panel-historial">
+    <div class="hist-header">
+      <span class="hist-title">Historial de Ventas</span>
+      <span class="hist-count" id="hist-count">0 ventas</span>
+    </div>
+    <div id="hist-list"></div>
+  </div>
+
+  <!-- ══ TAB: EXPORTAR ═════════════════════════ -->
+  <div class="panel" id="panel-exportar">
+
+    <!-- Stats rápidas -->
+    <span class="sec-lbl">Resumen Total</span>
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="gold-sep"><div class="gold-sep-line"></div><div class="gold-sep-diamond"></div><div class="gold-sep-line"></div></div>
+
+    <!-- Export CSV -->
+    <div class="export-card">
+      <p class="export-card-title">📊 Exportar CSV</p>
+      <p class="export-card-desc">Abre en Excel, Google Sheets o cualquier app de hojas de cálculo. Incluye todos los registros con fecha, sabor, presentación, cantidad, pago y descuento.</p>
+      <button class="btn-export csv" id="btn-csv">
+        <span>⬇</span> Descargar CSV
+      </button>
+    </div>
+
+    <!-- Export texto -->
+    <div class="export-card">
+      <p class="export-card-title">📋 Resumen de Texto</p>
+      <p class="export-card-desc">Genera un resumen listo para copiar y enviar por WhatsApp o guardar como nota.</p>
+      <button class="btn-export txt" id="btn-txt">
+        <span>📋</span> Copiar Resumen
+      </button>
+    </div>
+
+    <div class="gold-sep"><div class="gold-sep-line"></div><div class="gold-sep-diamond"></div><div class="gold-sep-line"></div></div>
+
+    <!-- Borrar historial -->
+    <button id="btn-del-hist" style="width:100%;padding:13px;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.2);color:#C0392B;border-radius:10px;font-family:var(--ff-body);font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;-webkit-appearance:none">
+      🗑 Borrar todo el historial
+    </button>
+
+  </div>
+</main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATOS
+═══════════════════════════════════════════════ */
+const LICORES = [
+  {id:'ilusion',   name:'Ilusión',   sub:'Piña',           emoji:'🍍', pres:['375ml','210ml']},
+  {id:'euforia',   name:'Euforia',   sub:'Banano',         emoji:'🍌', pres:['375ml','210ml']},
+  {id:'pasion',    name:'Pasión',    sub:'Maracuyá',       emoji:'✨', pres:['375ml','210ml']},
+  {id:'serenidad', name:'Serenidad', sub:'Yerbabuena',     emoji:'🌿', pres:['375ml','210ml']},
+  {id:'amor',      name:'Amor',      sub:'Pétalos',        emoji:'🌸', pres:['375ml','210ml']},
+  {id:'dulzura',   name:'Dulzura',   sub:'Mora Azul',      emoji:'🫐', pres:['375ml','210ml']},
+  {id:'capricho',  name:'Capricho',  sub:'Cacao',          emoji:'🍫', pres:['375ml','210ml']},
+  {id:'suave',     name:'Suave',     sub:'Café Suave',     emoji:'☕', pres:['375ml','210ml']},
+  {id:'intenso',   name:'Intenso',   sub:'Café Fuerte',    emoji:'🫘', pres:['375ml','210ml']},
+];
+
+const CAFES = [
+  {id:'cafe-libra', name:'Café Libra',   sub:'Armonía · Molido', emoji:'☕', pres:['Libra'],  precios:{'Libra':35000}},
+  {id:'cafe-media', name:'Café Media',   sub:'Armonía · Molido', emoji:'🧋', pres:['Media'],  precios:{'Media':22000}},
+];
+
+const PRECIOS = {'375ml':35000,'210ml':25000};
+
+/* ═══════════════════════════════════════════════
+   ESTADO
+═══════════════════════════════════════════════ */
+let state = {
+  selectedProd: null,   // id del producto
+  selectedPres: null,   // '375ml' | '210ml' | 'Libra' | 'Media'
+  qty: 1,
+  payMethod: 'Nequi',
+  discOn: false,
+  discPct: 0,
+  cart: [],             // items actuales
+  history: [],          // todas las ventas
+};
+
+/* ─ Persistencia ─ */
+function saveState(){
+  try{ localStorage.setItem('enigma_history', JSON.stringify(state.history)); }catch(e){}
+}
+function loadState(){
+  try{
+    const h = localStorage.getItem('enigma_history');
+    if(h) state.history = JSON.parse(h);
+  }catch(e){}
+}
+loadState();
+
+/* ═══════════════════════════════════════════════
+   UTILIDADES
+═══════════════════════════════════════════════ */
+const fmt = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
+const today = () => new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+const timeNow = () => new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+
+function findProduct(id){
+  return LICORES.find(p=>p.id===id) || CAFES.find(p=>p.id===id);
+}
+
+function getPrice(prodId, pres){
+  const cafe = CAFES.find(p=>p.id===prodId);
+  if(cafe) return cafe.precios[pres]||0;
+  return PRECIOS[pres]||0;
+}
+
+function showToast(msg='✓ Agregado'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — PRODUCTOS
+═══════════════════════════════════════════════ */
+function renderProds(){
+  const g = document.getElementById('prod-grid');
+  g.innerHTML = LICORES.map(p=>`
+    <button class="prod-card${state.selectedProd===p.id?' selected':''}"
+            data-prod="${p.id}">
+      <div class="prod-emoji">${p.emoji}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-sub">${p.sub}</div>
+      <div class="prod-price">375ml ${fmt(35000)} · 210ml ${fmt(25000)}</div>
+    </button>`).join('');
+
+  const cg = document.getElementById('cafe-grid');
+  cg.innerHTML = CAFES.map(p=>`
+    <button class="prod-card${state.selectedProd===p.id?' selected':''}"
+            data-prod="${p.id}">
+      <div class="prod-emoji">${p.emoji}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-sub">${p.sub}</div>
+      <div class="prod-price">${Object.entries(p.precios).map(([k,v])=>`${k} ${fmt(v)}`).join(' · ')}</div>
+    </button>`).join('');
+
+  document.querySelectorAll('.prod-card').forEach(btn=>{
+    btn.addEventListener('click',()=>selectProd(btn.dataset.prod));
+  });
+}
+
+function renderPres(){
+  const wrap = document.getElementById('pres-row');
+  const prod = findProduct(state.selectedProd);
+
+  if(!prod){ wrap.innerHTML='<p class="need-select">Selecciona un producto primero</p>'; return; }
+
+  const options = prod.pres || ['375ml','210ml'];
+  wrap.innerHTML = options.map(ml=>{
+    const price = getPrice(state.selectedProd, ml);
+    return `<button class="pres-btn${state.selectedPres===ml?' active':''}" data-pres="${ml}">
+      <span class="pres-ml">${ml}</span>
+      <span class="pres-price">${fmt(price)}</span>
+    </button>`;
+  }).join('');
+
+  wrap.querySelectorAll('.pres-btn').forEach(b=>{
+    b.addEventListener('click',()=>{ state.selectedPres=b.dataset.pres; render(); });
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — DESCUENTO PREVIEW
+═══════════════════════════════════════════════ */
+function updateDiscPreview(){
+  if(!state.selectedProd || !state.selectedPres) return;
+  const base = getPrice(state.selectedProd, state.selectedPres) * state.qty;
+  const save = Math.round(base * state.discPct / 100);
+  const final = base - save;
+  document.getElementById('disc-save-lbl').textContent = `−${fmt(save)}`;
+  document.getElementById('disc-final-lbl').textContent = fmt(final);
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — CARRITO (tab Orden)
+═══════════════════════════════════════════════ */
+function renderCart(){
+  const list = document.getElementById('cart-list');
+  const totals = document.getElementById('cart-totals');
+
+  if(state.cart.length === 0){
+    list.innerHTML = `<div class="cart-empty">
+      <div class="cart-empty-icon">🛒</div>
+      <p>Aún no hay productos.<br>Agrega desde la pestaña <strong>Vender</strong>.</p>
+    </div>`;
+    totals.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = state.cart.map((item,i)=>`
+    <div class="sale-item">
+      <div class="sale-item-left">
+        <div class="sale-item-top">
+          <span class="sale-item-name">${item.name}</span>
+          <span class="sale-item-ml">${item.pres}</span>
+        </div>
+        <div class="sale-item-detail">
+          ${item.qty} × ${fmt(item.unitPrice)} · ${item.payMethod}
+          ${item.discPct>0 ? ` · Descuento ${item.discPct}%` : ''}
+        </div>
+      </div>
+      <span class="sale-item-price">${fmt(item.totalPrice)}</span>
+      <button class="sale-del" data-i="${i}">✕</button>
+    </div>`).join('');
+
+  list.querySelectorAll('.sale-del').forEach(b=>{
+    b.addEventListener('click',()=>{ state.cart.splice(+b.dataset.i,1); render(); });
+  });
+
+  const bruto  = state.cart.reduce((s,i)=>s+i.unitPrice*i.qty, 0);
+  const dctos  = state.cart.reduce((s,i)=>s+(i.unitPrice*i.qty*i.discPct/100), 0);
+  const neto   = state.cart.reduce((s,i)=>s+i.totalPrice, 0);
+  const items  = state.cart.reduce((s,i)=>s+i.qty, 0);
+
+  totals.innerHTML = `
+    <div class="total-box">
+      <div class="total-row"><span class="total-row-lbl">Subtotal (${items} und.)</span><span class="total-row-val">${fmt(bruto)}</span></div>
+      ${dctos>0?`<div class="total-row"><span class="total-row-lbl">Descuentos</span><span class="total-row-val" style="color:#C0392B">−${fmt(dctos)}</span></div>`:''}
+      <div class="total-row grand"><span class="total-row-lbl">TOTAL</span><span class="total-row-val">${fmt(neto)}</span></div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — HISTORIAL
+═══════════════════════════════════════════════ */
+function renderHistory(){
+  const list = document.getElementById('hist-list');
+  document.getElementById('hist-count').textContent = `${state.history.length} ventas`;
+
+  if(state.history.length === 0){
+    list.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">📒</div><p>Sin ventas registradas aún.</p></div>`;
+    return;
+  }
+
+  // Agrupar por fecha
+  const groups = {};
+  state.history.forEach(v=>{
+    if(!groups[v.date]) groups[v.date] = [];
+    groups[v.date].push(v);
+  });
+
+  list.innerHTML = Object.entries(groups).reverse().map(([date,items])=>`
+    <div class="hist-group">
+      <span class="hist-group-date">📅 ${date}</span>
+      ${items.slice().reverse().map(v=>`
+        <div class="hist-entry">
+          <div class="hist-entry-info">
+            <div class="hist-entry-name">${v.qty}× ${v.name} ${v.pres}</div>
+            <div class="hist-entry-meta">${v.time} · ${v.payMethod}${v.discPct>0?' · Desc. '+v.discPct+'%':''}</div>
+          </div>
+          <span class="hist-entry-total">${fmt(v.totalPrice)}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — EXPORTAR (stats)
+═══════════════════════════════════════════════ */
+function renderStats(){
+  const all = state.history;
+  const total = all.reduce((s,i)=>s+i.totalPrice,0);
+  const units = all.reduce((s,i)=>s+i.qty,0);
+  const dctos = all.filter(i=>i.discPct>0).length;
+  const top   = (() => {
+    const cnt={};
+    all.forEach(i=>{ cnt[i.name]=(cnt[i.name]||0)+i.qty; });
+    const s = Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+    return s[0]?s[0][0]:'—';
+  })();
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-box"><span class="stat-box-num">${all.length}</span><span class="stat-box-lbl">Ventas</span></div>
+    <div class="stat-box"><span class="stat-box-num">${units}</span><span class="stat-box-lbl">Unidades</span></div>
+    <div class="stat-box"><span class="stat-box-num" style="font-size:1.1rem">${fmt(total)}</span><span class="stat-box-lbl">Ingresos netos</span></div>
+    <div class="stat-box"><span class="stat-box-num" style="font-size:1rem">${top}</span><span class="stat-box-lbl">Más vendido</span></div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER GLOBAL
+═══════════════════════════════════════════════ */
+function render(){
+  renderProds();
+  renderPres();
+  renderCart();
+  renderHistory();
+  renderStats();
+  updateDiscPreview();
+  updateBadge();
+}
+
+function updateBadge(){
+  const b = document.getElementById('badge-count');
+  const n = state.cart.reduce((s,i)=>s+i.qty,0);
+  if(n>0){ b.textContent=`${n} item${n>1?'s':''}`; b.classList.add('show'); }
+  else    { b.classList.remove('show'); }
+}
+
+/* ═══════════════════════════════════════════════
+   ACCIONES
+═══════════════════════════════════════════════ */
+function selectProd(id){
+  state.selectedProd = id;
+  const prod = findProduct(id);
+  // Resetear presentación si no es válida
+  if(prod && !prod.pres.includes(state.selectedPres)){
+    state.selectedPres = prod.pres[0];
+  }
+  render();
+  // Scroll a presentación
+  setTimeout(()=>{
+    document.getElementById('pres-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }, 100);
+}
+
+/* Botón Agregar */
+document.getElementById('btn-add').addEventListener('click',()=>{
+  if(!state.selectedProd){ showToast('⚠ Escoge un producto'); return; }
+  if(!state.selectedPres){ showToast('⚠ Escoge presentación'); return; }
+
+  const prod = findProduct(state.selectedProd);
+  const unitPrice = getPrice(state.selectedProd, state.selectedPres);
+  const base = unitPrice * state.qty;
+  const save = state.discOn ? Math.round(base * state.discPct / 100) : 0;
+  const total = base - save;
+
+  const item = {
+    id: state.selectedProd,
+    name: prod.name,
+    pres: state.selectedPres,
+    qty: state.qty,
+    unitPrice,
+    discPct: state.discOn ? state.discPct : 0,
+    totalPrice: total,
+    payMethod: state.payMethod,
+    date: today(),
+    time: timeNow(),
+  };
+
+  state.cart.push(item);
+  state.history.push({...item});
+  saveState();
+
+  // Reset qty y descuento
+  state.qty = 1;
+  state.discOn = false;
+  state.discPct = 0;
+  document.getElementById('disc-toggle').classList.remove('on');
+  document.getElementById('disc-fields').classList.remove('show');
+  document.getElementById('disc-pct').value = '';
+
+  render();
+  showToast(`✓ ${prod.name} agregado`);
+});
+
+/* Qty */
+document.getElementById('qty-plus').addEventListener('click',()=>{ state.qty=Math.min(50,state.qty+1); renderQty(); updateDiscPreview(); });
+document.getElementById('qty-minus').addEventListener('click',()=>{ state.qty=Math.max(1,state.qty-1); renderQty(); updateDiscPreview(); });
+function renderQty(){ document.getElementById('qty-num').textContent=state.qty; }
+
+/* Pago */
+document.getElementById('pay-row').addEventListener('click',e=>{
+  const btn = e.target.closest('.pay-btn');
+  if(!btn) return;
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  state.payMethod = btn.dataset.pay;
+});
+
+/* Descuento toggle */
+document.getElementById('disc-toggle').addEventListener('click',function(){
+  state.discOn = !state.discOn;
+  this.classList.toggle('on', state.discOn);
+  document.getElementById('disc-fields').classList.toggle('show', state.discOn);
+  if(!state.discOn){ state.discPct=0; document.getElementById('disc-pct').value=''; }
+  updateDiscPreview();
+});
+
+document.getElementById('disc-pct').addEventListener('input',function(){
+  state.discPct = Math.min(100, Math.max(0, parseFloat(this.value)||0));
+  updateDiscPreview();
+});
+
+/* Limpiar carrito */
+document.getElementById('btn-clear').addEventListener('click',()=>{
+  if(state.cart.length===0) return;
+  if(confirm('¿Limpiar la orden actual? El historial no se borra.')){
+    state.cart=[];
+    render();
+  }
+});
+
+/* Borrar historial */
+document.getElementById('btn-del-hist').addEventListener('click',()=>{
+  if(state.history.length===0) return;
+  if(confirm('¿Borrar todo el historial? Esta acción no se puede deshacer.')){
+    state.history=[];
+    state.cart=[];
+    saveState();
+    render();
+    showToast('Historial borrado');
+  }
+});
+
+/* ═══════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.panel).classList.add('active');
+    render();
+  });
+});
+
+/* ═══════════════════════════════════════════════
+   EXPORTAR CSV
+═══════════════════════════════════════════════ */
+document.getElementById('btn-csv').addEventListener('click',()=>{
+  if(state.history.length===0){ showToast('Sin datos para exportar'); return; }
+
+  const header = ['Fecha','Hora','Producto','Presentacion','Cantidad','Precio_Unitario','Descuento_Pct','Valor_Descuento','Total','Metodo_Pago'];
+  const rows = state.history.map(v=>[
+    v.date, v.time,
+    v.name, v.pres,
+    v.qty, v.unitPrice,
+    v.discPct,
+    Math.round(v.unitPrice*v.qty*v.discPct/100),
+    v.totalPrice,
+    v.payMethod
+  ]);
+
+  const csv = [header, ...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ENIGMA_Ventas_${today().replace(/\//g,'-')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ CSV descargado');
+});
+
+/* ═══════════════════════════════════════════════
+   EXPORTAR RESUMEN TEXTO (copiar)
+═══════════════════════════════════════════════ */
+document.getElementById('btn-txt').addEventListener('click',()=>{
+  if(state.history.length===0){ showToast('Sin datos para exportar'); return; }
+
+  const total = state.history.reduce((s,i)=>s+i.totalPrice,0);
+  const units = state.history.reduce((s,i)=>s+i.qty,0);
+
+  const byProd = {};
+  state.history.forEach(v=>{
+    const k = `${v.name} ${v.pres}`;
+    if(!byProd[k]) byProd[k]={qty:0,total:0};
+    byProd[k].qty   += v.qty;
+    byProd[k].total += v.totalPrice;
+  });
+
+  const byPay = {};
+  state.history.forEach(v=>{
+    byPay[v.payMethod]=(byPay[v.payMethod]||0)+v.totalPrice;
+  });
+
+  const lines = [
+    '🥃 ENIGMA — Reporte de Ventas',
+    `📅 ${today()} · ${timeNow()}`,
+    '─────────────────────────',
+    `📦 Total ventas: ${state.history.length}`,
+    `🔢 Unidades:     ${units}`,
+    `💰 Ingresos:     ${fmt(total)}`,
+    '',
+    '📊 Por Producto:',
+    ...Object.entries(byProd).sort((a,b)=>b[1].qty-a[1].qty)
+       .map(([k,v])=>`  ${k}: ${v.qty} und. → ${fmt(v.total)}`),
+    '',
+    '💳 Por Método de Pago:',
+    ...Object.entries(byPay).map(([k,v])=>`  ${k}: ${fmt(v)}`),
+    '─────────────────────────',
+    'El legado del abuelo 🌿',
+  ];
+
+  const txt = lines.join('\n');
+
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt)
+      .then(()=>showToast('✓ Copiado al portapapeles'))
+      .catch(()=>fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+});
+
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText='position:fixed;top:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); showToast('✓ Copiado'); }
+  catch(e){ showToast('⚠ Copia manual'); }
+  document.body.removeChild(ta);
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>
